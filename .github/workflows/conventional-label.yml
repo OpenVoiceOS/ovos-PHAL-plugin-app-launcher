@@ -1,10 +1,11 @@
-name: Conventional Commit Labels
+name: conventional-release-labels
 
 on:
-  pull_request:
-    types: [opened, edited, synchronize]
+  pull_request_target:
+    types: [opened, edited]
 
 jobs:
   label:
-    uses: OpenVoiceOS/gh-automations/.github/workflows/conventional-pr-label.yml@dev
-    secrets: inherit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: bcoe/conventional-release-labels@v1
