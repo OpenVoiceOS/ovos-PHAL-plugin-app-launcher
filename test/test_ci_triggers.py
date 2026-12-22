@@ -7,8 +7,6 @@ import pytest
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
 
 
-@pytest.mark.xfail(
-    strict=True, reason="OpenVoiceOS/ovos-PHAL-plugin-app-launcher#10")
 @pytest.mark.parametrize("name", [
     "build-tests.yml",
     "coverage.yml",

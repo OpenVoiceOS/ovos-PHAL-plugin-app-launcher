@@ -1,6 +1,8 @@
 name: Build Tests
 
 on:
+  push:
+    branches: [dev]
   pull_request:
     branches: [dev, master]
   workflow_dispatch:
@@ -10,6 +12,5 @@ jobs:
     uses: OpenVoiceOS/gh-automations/.github/workflows/build-tests.yml@dev
     secrets: inherit
     with:
-      python_versions: '["3.9", "3.10", "3.11", "3.12", "3.13"]'
       install_extras: 'test'
       test_path: 'test'
