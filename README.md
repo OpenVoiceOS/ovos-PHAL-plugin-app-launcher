@@ -1,136 +1,123 @@
 # ovos-PHAL-plugin-app-launcher
 
-This PHAL plugin for [OpenVoiceOS](https://openvoiceos.com) manages OS-level desktop
-applications for [ovos-skill-application-launcher](https://github.com/OpenVoiceOS/ovos-skill-application-launcher)
-or any other bus client. It scans `.desktop` files, launches and closes processes, and
-reports application state over the OVOS messagebus.
+<!-- agent-hint
+covers: what the plugin does, the install, the settings and one bus request
+source: ovos_phal_plugin_app_launcher/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
----
+This PHAL plugin for [OpenVoiceOS](https://openvoiceos.org) lists, launches, closes and checks desktop applications.
+A client sends each request on the messagebus.
+The plugin finds applications in the `.desktop` files of a Linux desktop.
 
-## Why a split architecture?
+The [ovos-skill-application-launcher](https://github.com/OpenVoiceOS/ovos-skill-application-launcher) skill is one client.
+It turns speech such as "launch Firefox" into `is_running`, `launch` and `close` requests.
 
-In a single-box OVOS install, the skill and the OS run on the same machine, so
-`subprocess.Popen` calls from the skill work directly. A split between skill and
-plugin becomes necessary in these cases:
+## Install
 
-* **ovos-core runs on a server or NUC** while the desktop runs on a different device.
-* **The device OS changes** (for example X11 desktop, Wayland, or a headless kiosk).
-  Only the PHAL plugin needs to change; the skill stays the same.
-* **HiveMind multi-room setups**: the skill runs on the ovos-core satellite, and the
-  PHAL plugin runs on the satellite device where apps must open. Bus messages cross
-  HiveMind transparently.
+PyPI holds only prerelease versions of this package, so the command allows prereleases.
 
-```
-┌──────────────── ovos-core machine ─────────────────┐
-│  ovos-skill-application-launcher                    │
-│    • understands speech / intents                   │
-│    • emits ovos.phal.app_launcher.* requests        │
-│    • waits for responses, speaks result / error     │
-└────────────────────┬───────────────────────────────┘
-                     │  messagebus  (local or HiveMind)
-┌────────────────── device machine ──────────────────┐
-│  ovos-PHAL-plugin-app-launcher  (this repo)         │
-│    • scans .desktop files                           │
-│    • launches / closes processes via subprocess     │
-│    • manages windows via wmctrl (optional)          │
-│    • replies success / error                        │
-└────────────────────────────────────────────────────┘
+```bash
+uv pip install --prerelease=allow ovos-PHAL-plugin-app-launcher
 ```
 
----
+Install the plugin in the environment that runs the PHAL service (`ovos-PHAL`).
+Then restart that service.
+The service loads the plugin without a configuration entry.
 
-## Bus event API
+`wmctrl` is an optional system program.
+Install it with the package manager of your system.
+With `wmctrl`, `close` tries to close a window before it ends a process.
 
-Each request and response pair uses the standard `message.response()` convention, so
-`bus.wait_for_response` works across HiveMind sessions.
+For voice commands, also install the skill in the environment that runs OpenVoiceOS.
+Only prereleases of the skill send these requests.
 
-| Request event | Request payload | Response event | Response payload |
-|---|---|---|---|
-| `ovos.phal.app_launcher.list` | *(none)* | `.response` | `{apps: [{name, exec}]}` |
-| `ovos.phal.app_launcher.launch` | `{name: str}` | `.response` | `{name, success: true}` or `{name, error: str}` |
-| `ovos.phal.app_launcher.close` | `{name: str}` | `.response` | `{name, success: true}` or `{name, error: str}` |
-| `ovos.phal.app_launcher.is_running` | `{name: str}` | `.response` | `{name, running: bool}` |
-
----
-
-## Matching
-
-`launch`, `close`, and `is_running` resolve the spoken `name` against the built application
-list (and, for `close`/`is_running`, against open window titles) with a fuzzy match. A name
-that scores below `match_threshold` is reported back as not found (`{name, error: "No
-application matched '...'"}` for `launch`, or excluded from window candidates for `close`)
-rather than being fuzzy-matched to some other, unrelated application.
-
-## Response and timeout guarantees
-
-Every request gets exactly one response. When process enumeration fails mid-scan
-(a process exits while the plugin is looking at it, or access is denied), the
-handler answers with `{name, error: str}` instead of staying silent, so a
-`wait_for_response` caller never hangs on a race. Calls to `wmctrl` (window
-listing and window close) time out after 3 seconds; a hung window manager makes
-`close` fall back to the process-based path rather than blocking the handler.
+```bash
+uv pip install --prerelease=allow ovos-skill-application-launcher
+```
 
 ## Configuration
 
-Add to `ovos.conf` under the `PHAL` section or plugin settings:
+Put the settings in `mycroft.conf`, under `PHAL`.
+The values in this block are the defaults.
 
 ```json
 {
-  "ovos-phal-plugin-app-launcher": {
-    "skip_categories": ["Settings", "ConsoleOnly", "Building"],
-    "skip_keywords": [],
-    "target_categories": [],
-    "target_keywords": [],
-    "blacklist": [],
-    "aliases": {"kcalc": ["calculator"]},
-    "user_commands": {},
-    "require_icon": true,
-    "require_categories": true,
-    "match_threshold": 0.85,
-    "terminate_all": false,
-    "disable_window_manager": false
+  "PHAL": {
+    "ovos-phal-plugin-app-launcher": {
+      "skip_categories": ["Settings", "ConsoleOnly", "Building"],
+      "skip_keywords": [],
+      "target_categories": [],
+      "target_keywords": [],
+      "blacklist": [],
+      "require_icon": true,
+      "require_categories": true,
+      "aliases": {"kcalc": ["calculator"]},
+      "user_commands": {},
+      "match_threshold": 0.85,
+      "terminate_all": false,
+      "shell": false,
+      "disable_window_manager": false
+    }
   }
 }
 ```
 
-| Key | Type | Default | Description |
+| Key | Type | Default | Effect |
 |---|---|---|---|
-| `skip_categories` | list[str] | `["Settings","ConsoleOnly","Building"]` | Desktop categories to exclude |
-| `skip_keywords` | list[str] | `[]` | Desktop keywords to exclude |
-| `target_categories` | list[str] | `[]` | Only include apps in these categories (empty = all) |
-| `target_keywords` | list[str] | `[]` | Only include apps with these keywords (empty = all) |
-| `blacklist` | list[str] | `[]` | App names or `.desktop` filenames to skip |
-| `aliases` | dict | `{"kcalc":["calculator"]}` | Map desktop-name → speech aliases |
-| `user_commands` | dict | `{}` | Map voice name → shell command |
-| `require_icon` | bool | `true` | Skip apps without an `Icon` field |
-| `require_categories` | bool | `true` | Skip apps without a `Categories` field |
-| `match_threshold` | float | `0.85` | Fuzzy-match threshold (0–1) |
-| `terminate_all` | bool | `false` | Kill every matching process, not just the first |
-| `disable_window_manager` | bool | `false` | Skip `wmctrl`-based window management |
+| `skip_categories` | list | `["Settings", "ConsoleOnly", "Building"]` | Leaves out an application that has one of these categories. |
+| `skip_keywords` | list | `[]` | Leaves out an application that has one of these keywords. |
+| `target_categories` | list | `[]` | A list with values keeps only applications in one of these categories. |
+| `target_keywords` | list | `[]` | A list with values keeps only applications with one of these keywords. |
+| `blacklist` | list | `[]` | Leaves out these `.desktop` file names and these `Name` values. |
+| `require_icon` | bool | `true` | Leaves out an application without an `Icon` line. |
+| `require_categories` | bool | `true` | Leaves out an application without a `Categories` line. |
+| `aliases` | object | `{"kcalc": ["calculator"]}` | Adds [names to an application](docs/applications.md#your-own-commands-and-aliases). A value with entries replaces the default. |
+| `user_commands` | object | `{}` | Adds [your own commands](docs/applications.md#your-own-commands-and-aliases), each as a name and a command line. |
+| `match_threshold` | number | `0.85` | The lowest score, from 0 to 1, that counts as a match. |
+| `terminate_all` | bool | `false` | `close` acts on each match, not only on the first one. |
+| `shell` | bool | `false` | Goes to `subprocess.Popen`. With `true`, the program [gets no arguments](docs/applications.md#limits). |
+| `disable_window_manager` | bool | `false` | Stops the use of `wmctrl`. |
 
----
+`"enabled": false` in the same block stops the PHAL service from loading the plugin.
+Restart the service after you change a setting.
 
-## Installation
+## Example
 
-```bash
-pip install ovos-PHAL-plugin-app-launcher
-# optional: for window management
-sudo apt install wmctrl
+This program asks the plugin to launch Firefox.
+It needs a running messagebus and a running PHAL service.
+
+```python
+from ovos_bus_client import Message, MessageBusClient
+
+bus = MessageBusClient()
+bus.run_in_thread()
+bus.connected_event.wait(10)
+
+request = Message("ovos.phal.app_launcher.launch", {"name": "firefox"})
+response = bus.wait_for_response(request, timeout=5)
+if response is None:
+    print("No response")
+else:
+    print(response.data)
+bus.close()
 ```
 
----
+A successful launch gives a response with the `name` and `success: true`.
 
-## Related projects
+## Documentation
 
-* [ovos-skill-application-launcher](https://github.com/OpenVoiceOS/ovos-skill-application-launcher) -
-  the OVOS skill that sends launch, close, and status requests to this plugin.
-
----
+| Page | What you get there |
+|---|---|
+| [Applications and names](docs/applications.md) | Which applications the plugin finds, which names match, and the limits. |
+| [Bus messages](docs/bus-messages.md) | The four requests, their responses and the errors. |
+| [PHAL in the OpenVoiceOS technical manual](https://openvoiceos.github.io/beta-technical-manual/phal/) | How the PHAL service loads and configures its plugins. |
 
 ## Credits
 
-Developed by [TigreGótico](https://tigregotico.pt) for
-[OpenVoiceOS](https://openvoiceos.org).
+[TigreGótico](https://tigregotico.pt) develops this plugin for [OpenVoiceOS](https://openvoiceos.org).
 
 [![NGI0 Commons Fund](./ngi.png)](https://nlnet.nl/project/OpenVoiceOS)
 
@@ -139,3 +126,7 @@ a fund established by [NLnet](https://nlnet.nl) with financial support from the
 European Commission's [Next Generation Internet](https://ngi.eu) programme, under
 the aegis of [DG Communications Networks, Content and Technology](https://commission.europa.eu/about-european-commission/departments-and-executive-agencies/communications-networks-content-and-technology_en)
 under grant agreement No [101135429](https://cordis.europa.eu/project/id/101135429).
+
+## License
+
+Apache-2.0, as `pyproject.toml` states.
