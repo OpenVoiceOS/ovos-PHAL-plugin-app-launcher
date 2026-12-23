@@ -1,20 +1,28 @@
 # Changelog
 
+## [0.0.2a1](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/tree/0.0.2a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.1a5...0.0.2a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#13](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/pull/13) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a5](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/tree/0.0.1a5) (2026-12-22)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.1a4...0.0.1a5)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.1a3...0.0.1a5)
 
 **Merged pull requests:**
 
 - ci: label each pull request from its title [\#14](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/pull/14) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
-## [0.0.1a4](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/tree/0.0.1a4) (2026-08-31)
-
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.1a3...0.0.1a4)
-
 ## [0.0.1a3](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/tree/0.0.1a3) (2026-08-31)
 
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.0...0.0.1a3)
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.1a4...0.0.1a3)
+
+## [0.0.1a4](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/tree/0.0.1a4) (2026-08-31)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/compare/0.0.0...0.0.1a4)
 
 **Merged pull requests:**
 
