@@ -47,14 +47,16 @@ The plugin does not fix which one, so it can differ after a restart of the servi
 ## Errors
 
 A failed request gives a response with an `error` text.
-`success` is `true` only after a successful launch or close.
+A response with `success: true` has no `error`.
+For `close`, it says that the plugin ran `wmctrl -ic` on a window, or called `terminate` on a process.
+It does not say that the application ended.
 
 | `error` | Requests | Cause |
 |---|---|---|
 | `invalid or missing name` | `launch`, `close`, `is_running` | `name` is not a text, or it is empty or only spaces. |
 | `No application matched '<name>'` | `launch` | No name reaches `match_threshold`. |
 | `process exited with code <code>` | `launch` | The program ended at once with a code other than zero. |
-| `No running process matched '<name>'` | `close` | No window and no process matched. |
+| `No running process matched '<name>'` | `close` | No window and no process matched, or the plugin could not close what matched. |
 
 The `is_running` response for an invalid name also has `running: false`.
 An exit code error also has `success: false`.
@@ -75,7 +77,7 @@ A scan can also find no application.
 |---|---|---|
 | `list` | No response. | An empty `apps` list. |
 | `launch` | An `error` response. | An `error` response. |
-| `close` | No response, unless a window closes. | No response, unless a window closes. |
+| `close` | No response, unless `wmctrl -ic` finishes for a window. | No response, unless `wmctrl -ic` finishes for a window. |
 | `is_running` | No response, unless a window matches. | No response, unless a window matches. |
 
 Thus always give `wait_for_response` a timeout, and handle `None`.

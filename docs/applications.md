@@ -127,7 +127,12 @@ With `wmctrl`, the plugin looks at the windows first:
 
 The filters and the list do not apply to this step.
 
-If no window closes, the plugin looks at the processes:
+`close` looks at the processes when no window matches, or when no `wmctrl -ic` call finishes.
+It does not check that the window closed.
+`is_running` looks at the processes when no window matches.
+Without `wmctrl`, both look only at the processes.
+
+The process step works this way:
 
 - It finds the program of the requested name in its list.
 - It takes each process whose name has a score above 0.9 against that program name.
