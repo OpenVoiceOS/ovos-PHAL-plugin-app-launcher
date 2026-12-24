@@ -144,11 +144,11 @@ The process step works this way:
 
 ## Limits
 
-- The process step matches only the program name, not the arguments. For a command such as `python3 script.py`, it finds each `python3` process.
-- The process step does not find an application whose process has another name than its program.
-- With `shell: true`, only the first word of a command is the program. The other words do not reach it.
-- A `.desktop` file that `configparser` rejects, for example with a repeated key, stops the whole scan.
-- An empty list gives no match. [Bus messages](bus-messages.md#when-no-response-comes) says what a client receives.
+- The process step matches only the program name, not the arguments. For a command such as `python3 script.py`, it finds each `python3` process. See [#15](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/15).
+- The process step does not find an application whose process has another name than its program. See [#15](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/15).
+- With `shell: true`, only the first word of a command is the program. The other words do not reach it. See [#16](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/16).
+- A `.desktop` file that `configparser` rejects, for example with a repeated key, stops the whole scan. See [#17](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/17).
+- An empty list gives no match. [Bus messages](bus-messages.md#when-no-response-comes) says what a client receives. See [#18](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/18).
 
 ---
 

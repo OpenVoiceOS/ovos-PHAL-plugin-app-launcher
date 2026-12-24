@@ -46,7 +46,7 @@ The plugin does not fix which one, so it can differ after a restart of the servi
 
 ## Errors
 
-A failed request gives a response with an `error` text.
+A failed request gives a response with an `error` text, except in the [cases with no response](#when-no-response-comes).
 A response with `success: true` has no `error`.
 For `close`, it says that the plugin ran `wmctrl -ic` on a window, or called `terminate` on a process.
 It does not say that the application ended.
@@ -81,6 +81,7 @@ A scan can also find no application.
 | `is_running` | No response, unless a window matches. | No response, unless a window matches. |
 
 Thus always give `wait_for_response` a timeout, and handle `None`.
+See [#17](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/17) and [#18](https://github.com/OpenVoiceOS/ovos-PHAL-plugin-app-launcher/issues/18).
 
 Each call to `wmctrl` stops after 3 seconds.
 A `close` request can make more than one call.
